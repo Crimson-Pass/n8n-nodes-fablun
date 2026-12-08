@@ -1,0 +1,51 @@
+{
+  "name": "n8n-nodes-fablun",
+  "version": "0.1.0",
+  "description": "Official n8n community node for Fablun AI Video & Image API (H3 Pro Object/Character Swap, H3 Max, MAGI-2, Seedance 2.5, Kling 4.0, Veo 3.1, FLUX 3, GPT Image 2).",
+  "keywords": [
+    "n8n-community-node-package",
+    "fablun",
+    "ai-video",
+    "video-swap",
+    "h3-pro",
+    "magi-2",
+    "kling",
+    "veo",
+    "flux"
+  ],
+  "license": "MIT",
+  "homepage": "https://fablun.com",
+  "author": {
+    "name": "Fablun",
+    "url": "https://fablun.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Crimson-Pass/n8n-nodes-fablun.git"
+  },
+  "main": "index.js",
+  "scripts": {
+    "build": "npx tsc && node -e \"const fs=require('fs');fs.mkdirSync('dist/nodes/Fablun',{recursive:true});fs.copyFileSync('nodes/Fablun/fablun.svg','dist/nodes/Fablun/fablun.svg');\"",
+    "test": "node --test test/*.test.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/FablunApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Fablun/Fablun.node.js"
+    ]
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "n8n-workflow": "^1.82.0",
+    "typescript": "^5.7.0"
+  }
+}

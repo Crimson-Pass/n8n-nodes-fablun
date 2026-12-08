@@ -1,0 +1,41 @@
+{
+  "name": "Fablun E-Commerce Product Swap Batch",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "parameters": {}
+    },
+    {
+      "id": "2",
+      "name": "Fablun H3 Pro Swap",
+      "type": "n8n-nodes-fablun.fablun",
+      "typeVersion": 1,
+      "position": [520, 300],
+      "parameters": {
+        "resource": "video",
+        "operation": "swap",
+        "swapMode": "object_swap",
+        "target": "handheld bottle",
+        "videoUrl": "https://example.com/source-clip.mp4",
+        "refImageUrls": "https://example.com/new-product.png",
+        "prompt": "Replace the handheld bottle with <Picture 1>, preserving camera motion and lighting",
+        "resolution": "480p",
+        "duration": 5,
+        "aspectRatio": "16:9",
+        "waitForCompletion": true,
+        "downloadBinary": true
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Fablun H3 Pro Swap", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {}
+}

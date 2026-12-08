@@ -1,0 +1,57 @@
+{
+  "name": "Fablun Multi-Model AI Video Pipeline",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "parameters": {}
+    },
+    {
+      "id": "2",
+      "name": "Fablun Quote",
+      "type": "n8n-nodes-fablun.fablun",
+      "typeVersion": 1,
+      "position": [480, 300],
+      "parameters": {
+        "resource": "account",
+        "operation": "quote",
+        "model": "h3-max-turbo",
+        "resolution": "768P",
+        "duration": 5,
+        "aspectRatio": "16:9",
+        "prompt": "Sunset aerial over mountain ridge"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Fablun Generate Video",
+      "type": "n8n-nodes-fablun.fablun",
+      "typeVersion": 1,
+      "position": [740, 300],
+      "parameters": {
+        "resource": "video",
+        "operation": "generate",
+        "model": "h3-max-turbo",
+        "prompt": "Sunset aerial over mountain ridge",
+        "resolution": "768P",
+        "duration": 5,
+        "aspectRatio": "16:9",
+        "waitForCompletion": true,
+        "downloadBinary": true
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Fablun Quote", "type": "main", "index": 0 }]]
+    },
+    "Fablun Quote": {
+      "main": [[{ "node": "Fablun Generate Video", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {}
+}
