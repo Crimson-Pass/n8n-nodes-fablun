@@ -1,0 +1,371 @@
+{
+  "name": "Viral UGC Character & Product Swap Ad Variant Factory (Form -> Fablun H3 Pro -> Slack)",
+  "nodes": [
+    {
+      "id": "u2000001-0002-4000-8000-000000000001",
+      "name": "Sticky Note — UGC Ad Factory Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [80, -140],
+      "parameters": {
+        "content": "## Viral UGC Character / Product Swap Ad Factory ($0.125 / Variant)\nPaste **1 proven viral TikTok/Reels video** + **up to 10 character or product URLs** in an n8n web form → automatically generate a full batch of motion-locked UGC ad variations with retry protection and Slack delivery.\n\n### Cost Anchor (10 Ad Variants = `$1.25` Total)\n- **Fablun H3 Pro (`480p`, 5s):** `$0.025/s` = **`$0.125/variant`** (vs `$15.00–$22.50` for 10 clips on fal Recast — **12–18x cheaper**).\n- **Fablun H3 Pro (`720p`, 5s):** `$0.052/s` = **`$0.260/variant`**.\n\n### 3-Step Quickstart\n1. Create your API key at [fablun.com/console#keys?ref=YOUR_REF_OR_n8n_ugc_factory](https://fablun.com/console#keys?ref=YOUR_REF_OR_n8n_ugc_factory) and attach it to **Fablun API** credentials.\n2. Connect your **Slack** credential (or replace Slack with Discord / Telegram / Feishu webhook).\n3. Click **Test workflow**, fill the form with 1 source MP4 URL + reference image URLs (one per line), and launch!",
+        "height": 320,
+        "width": 1340,
+        "color": 6
+      }
+    },
+    {
+      "id": "u2000001-0002-4000-8000-000000000002",
+      "name": "Form Trigger — Submit Viral Clip & Variants",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [100, 320],
+      "parameters": {
+        "formTitle": "Fablun UGC Ad Variant Factory",
+        "formDescription": "Turn 1 winning reference clip into multiple character or product ad variations at $0.125 per 5s clip.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Campaign Name",
+              "fieldType": "text",
+              "placeholder": "Q4-Skincare-Hook-01",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Source Video URL (MP4)",
+              "fieldType": "text",
+              "placeholder": "https://cdn.example.com/viral-reference.mp4",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Swap Mode",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "character_swap" },
+                  { "option": "object_swap" }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Target Object (for object_swap only)",
+              "fieldType": "text",
+              "placeholder": "handheld serum bottle",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Reference Image URLs (one https:// URL per line)",
+              "fieldType": "textarea",
+              "placeholder": "https://cdn.example.com/creator-a.png\nhttps://cdn.example.com/creator-b.png\nhttps://cdn.example.com/creator-c.png",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Resolution",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "480p" },
+                  { "option": "720p" }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Aspect Ratio",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "9:16" },
+                  { "option": "16:9" },
+                  { "option": "1:1" }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "u2000001-0002-4000-8000-000000000003",
+      "name": "Expand Variants List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [360, 320],
+      "parameters": {
+        "jsCode": "const form = $input.first().json;\nconst rawLines = String(form['Reference Image URLs (one https:// URL per line)'] || '')\n  .split(/\\r?\\n/)\n  .map((s) => s.trim())\n  .filter((s) => s.startsWith('https://'));\n\nif (!rawLines.length) {\n  throw new Error('Provide at least one valid https:// reference image URL.');\n}\n\nconst mode = String(form['Swap Mode'] || 'character_swap');\nconst target = String(form['Target Object (for object_swap only)'] || '').trim();\nconst resolution = String(form['Resolution'] || '480p');\nconst ratio = String(form['Aspect Ratio'] || '9:16');\nconst campaign = String(form['Campaign Name'] || 'UGC-Campaign').trim();\nconst sourceVideoUrl = String(form['Source Video URL (MP4)'] || '').trim();\n\nreturn rawLines.map((url, idx) => ({\n  json: {\n    campaign,\n    variantIndex: idx + 1,\n    variantLabel: `${campaign}-V${idx + 1}`,\n    swapMode: mode,\n    target,\n    sourceVideoUrl,\n    refImageUrl: url,\n    resolution,\n    duration: 5,\n    ratio,\n    prompt:\n      mode === 'character_swap'\n        ? 'Replace the main performer with the character in <Picture 1>, locking exact choreography, facial timing, camera motion, lighting, and audio.'\n        : `Replace the ${target || 'product'} with <Picture 1>, preserving hand grip, reflections, camera movement, and lighting.`,\n  },\n}));"
+      }
+    },
+    {
+      "id": "u2000001-0002-4000-8000-000000000004",
+      "name": "Loop Ad Variants",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [620, 320],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "u2000001-0002-4000-8000-000000000005",
+      "name": "Fablun — H3 Pro UGC Swap (Auto-Retry)",
+      "type": "n8n-nodes-fablun.fablun",
+      "typeVersion": 1,
+      "position": [900, 320],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "resource": "video",
+        "operation": "swap",
+        "swapMode": "={{ $json.swapMode }}",
+        "target": "={{ $json.target }}",
+        "videoUrl": "={{ $json.sourceVideoUrl }}",
+        "refImageUrls": "={{ $json.refImageUrl }}",
+        "prompt": "={{ $json.prompt }}",
+        "resolution": "={{ $json.resolution }}",
+        "duration": "={{ $json.duration }}",
+        "aspectRatio": "={{ $json.ratio }}",
+        "generateAudio": true,
+        "waitForCompletion": true,
+        "downloadBinary": true,
+        "additionalOptions": {
+          "idempotencyKey": "=ugc-{{ $json.variantLabel }}-{{ $execution.id }}",
+          "pollIntervalSeconds": 3,
+          "timeoutSeconds": 600,
+          "failOnTaskError": true
+        }
+      },
+      "credentials": {
+        "fablunApi": {
+          "id": "YOUR_FABLUN_CREDENTIAL_ID",
+          "name": "Fablun API"
+        }
+      }
+    },
+    {
+      "id": "u2000001-0002-4000-8000-000000000006",
+      "name": "Format Variant Deliverable",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1180, 220],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-label",
+              "name": "variantLabel",
+              "value": "={{ $('Loop Ad Variants').item.json.variantLabel }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-url",
+              "name": "videoUrl",
+              "value": "={{ $json.videoUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-task",
+              "name": "taskId",
+              "value": "={{ $json.taskId }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-cost",
+              "name": "costUsd",
+              "value": "={{ $json.estimatedCostUsd }}",
+              "type": "number"
+            },
+            {
+              "id": "assign-elapsed",
+              "name": "elapsedSeconds",
+              "value": "={{ $json.elapsedSeconds }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "u2000001-0002-4000-8000-000000000007",
+      "name": "Slack — Alert Failed Variant",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1180, 460],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "=:warning: *UGC Variant Failed (100% Auto-Refunded)*\n• Variant: `{{ $('Loop Ad Variants').item.json.variantLabel }}`\n• Error: {{ $json.error || 'Unknown swap error' }}\n• Console: https://fablun.com/console#billing?ref=YOUR_REF_OR_n8n_ugc_factory",
+        "otherOptions": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "YOUR_SLACK_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "id": "u2000001-0002-4000-8000-000000000008",
+      "name": "Build Campaign Delivery Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 620],
+      "parameters": {
+        "jsCode": "const items = $input.all().map((i) => i.json).filter((j) => j.videoUrl);\nconst totalUsd = Number(items.reduce((sum, i) => sum + (Number(i.costUsd) || 0.125), 0).toFixed(4));\nconst lines = items.map((i) => `• *${i.variantLabel}* (${i.elapsedSeconds}s · $${i.costUsd}): ${i.videoUrl}`);\nreturn [{\n  json: {\n    completedCount: items.length,\n    totalCostUsd: totalUsd,\n    slackSummary: `:clapper: *Fablun UGC Ad Batch Ready (${items.length} variants · $${totalUsd} total)*\\n` + lines.join('\\n'),\n    variants: items,\n  },\n}];"
+      }
+    },
+    {
+      "id": "u2000001-0002-4000-8000-000000000009",
+      "name": "Slack — Deliver Finished Ad Batch",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1180, 620],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.slackSummary }}",
+        "otherOptions": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "YOUR_SLACK_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "id": "u2000001-0002-4000-8000-000000000010",
+      "name": "Sticky Note — Retry & Notification Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [80, 560],
+      "parameters": {
+        "content": "### Built-In Resilience & Multi-Channel Delivery\n- **3x Auto-Retry + Idempotency Key:** Transient network/rate-limit spikes retry cleanly without duplicate charges.\n- **Binary MP4 Attached:** `downloadBinary: true` attaches every rendered MP4 as binary `data` so you can drop in a **Google Drive / S3 / R2 / TikTok** upload node right after `Format Variant Deliverable`.\n- **No Slack?** Replace the 2 Slack nodes with **Discord**, **Telegram**, **Email**, or **HTTP Webhook**.",
+        "height": 220,
+        "width": 720,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Form Trigger — Submit Viral Clip & Variants": {
+      "main": [
+        [
+          {
+            "node": "Expand Variants List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand Variants List": {
+      "main": [
+        [
+          {
+            "node": "Loop Ad Variants",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Ad Variants": {
+      "main": [
+        [
+          {
+            "node": "Build Campaign Delivery Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fablun — H3 Pro UGC Swap (Auto-Retry)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fablun — H3 Pro UGC Swap (Auto-Retry)": {
+      "main": [
+        [
+          {
+            "node": "Format Variant Deliverable",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack — Alert Failed Variant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Variant Deliverable": {
+      "main": [
+        [
+          {
+            "node": "Loop Ad Variants",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack — Alert Failed Variant": {
+      "main": [
+        [
+          {
+            "node": "Loop Ad Variants",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Campaign Delivery Report": {
+      "main": [
+        [
+          {
+            "node": "Slack — Deliver Finished Ad Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    { "name": "ugc-ads" },
+    { "name": "character-swap" },
+    { "name": "tiktok" },
+    { "name": "fablun" }
+  ]
+}

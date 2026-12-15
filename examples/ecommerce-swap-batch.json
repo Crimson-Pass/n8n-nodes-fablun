@@ -1,20 +1,33 @@
 {
-  "name": "Fablun E-Commerce Product Swap Batch",
+  "name": "Fablun E-Commerce Product Swap Quickstart",
   "nodes": [
     {
       "id": "1",
-      "name": "Manual Trigger",
-      "type": "n8n-nodes-base.manualTrigger",
+      "name": "Sticky Note — Quickstart",
+      "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [240, 300],
-      "parameters": {}
+      "position": [160, 40],
+      "parameters": {
+        "content": "## Fablun H3 Pro Quickstart ($0.025/s · $0.125/5s)\n1. Get your API key at https://fablun.com/console#keys?ref=n8n-example\n2. Replace `videoUrl` and `refImageUrls` with your public https:// MP4 & product PNG.\n3. For full Google Sheets batch automation, see `templates/01-ecommerce-sku-batch-swap.json`.",
+        "height": 170,
+        "width": 620,
+        "color": 5
+      }
     },
     {
       "id": "2",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 280],
+      "parameters": {}
+    },
+    {
+      "id": "3",
       "name": "Fablun H3 Pro Swap",
       "type": "n8n-nodes-fablun.fablun",
       "typeVersion": 1,
-      "position": [520, 300],
+      "position": [520, 280],
       "parameters": {
         "resource": "video",
         "operation": "swap",
@@ -22,10 +35,11 @@
         "target": "handheld bottle",
         "videoUrl": "https://example.com/source-clip.mp4",
         "refImageUrls": "https://example.com/new-product.png",
-        "prompt": "Replace the handheld bottle with <Picture 1>, preserving camera motion and lighting",
+        "prompt": "Replace the handheld bottle with <Picture 1>, preserving hand grip, camera motion, and studio lighting",
         "resolution": "480p",
         "duration": 5,
-        "aspectRatio": "16:9",
+        "aspectRatio": "9:16",
+        "generateAudio": true,
         "waitForCompletion": true,
         "downloadBinary": true
       }
@@ -37,5 +51,7 @@
     }
   },
   "active": false,
-  "settings": {}
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

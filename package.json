@@ -1,17 +1,23 @@
 {
   "name": "n8n-nodes-fablun",
-  "version": "0.1.0",
-  "description": "Official n8n community node for Fablun AI Video & Image API (H3 Pro Object/Character Swap, H3 Max, MAGI-2, Seedance 2.5, Kling 4.0, Veo 3.1, FLUX 3, GPT Image 2).",
+  "version": "0.2.0",
+  "description": "Official n8n community node for Fablun AI Video & Image API — $0.025/s ($0.125/5s) H3 Pro Object/Character Video Swap & 19+ multi-model video/image generation (12-18x cheaper than fal Recast).",
   "keywords": [
     "n8n-community-node-package",
     "fablun",
     "ai-video",
     "video-swap",
+    "video-object-swap",
+    "character-swap",
+    "ecommerce-video",
+    "ugc",
     "h3-pro",
     "magi-2",
+    "seedance",
     "kling",
     "veo",
-    "flux"
+    "flux",
+    "gpt-image-2"
   ],
   "license": "MIT",
   "homepage": "https://fablun.com",
@@ -23,14 +29,22 @@
     "type": "git",
     "url": "git+https://github.com/Crimson-Pass/n8n-nodes-fablun.git"
   },
-  "main": "index.js",
+  "bugs": {
+    "url": "https://github.com/Crimson-Pass/n8n-nodes-fablun/issues"
+  },
   "scripts": {
-    "build": "npx tsc && node -e \"const fs=require('fs');fs.mkdirSync('dist/nodes/Fablun',{recursive:true});fs.copyFileSync('nodes/Fablun/fablun.svg','dist/nodes/Fablun/fablun.svg');\"",
-    "test": "node --test test/*.test.mjs"
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && npx tsc && node -e \"const fs=require('fs');fs.mkdirSync('dist/nodes/Fablun',{recursive:true});fs.copyFileSync('nodes/Fablun/fablun.svg','dist/nodes/Fablun/fablun.svg');fs.copyFileSync('nodes/Fablun/Fablun.node.json','dist/nodes/Fablun/Fablun.node.json');\"",
+    "lint": "node scripts/lint.mjs",
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm run build && npm run lint && npm test"
   },
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "n8n": {
     "n8nNodesApiVersion": 1,
     "credentials": [
@@ -42,6 +56,9 @@
   },
   "engines": {
     "node": ">=18.17.0"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

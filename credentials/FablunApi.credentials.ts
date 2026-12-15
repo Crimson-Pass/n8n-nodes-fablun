@@ -18,7 +18,8 @@ export class FablunApi implements ICredentialType {
 			typeOptions: { password: true },
 			default: '',
 			required: true,
-			description: 'Fablun API key from https://fablun.com/dashboard ($1.00 free H3 Pro credit on signup).',
+			description:
+				'Fablun API key from https://fablun.com/console#keys — pay-as-you-go from $0.025/s ($0.125/5s) for H3 Pro Video Swap & 19+ AI video/image models.',
 		},
 		{
 			displayName: 'Base URL',

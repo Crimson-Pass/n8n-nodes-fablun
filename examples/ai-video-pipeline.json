@@ -1,44 +1,58 @@
 {
-  "name": "Fablun Multi-Model AI Video Pipeline",
+  "name": "Fablun Multi-Model AI Video Quickstart",
   "nodes": [
     {
       "id": "1",
-      "name": "Manual Trigger",
-      "type": "n8n-nodes-base.manualTrigger",
+      "name": "Sticky Note — Quickstart",
+      "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [240, 300],
-      "parameters": {}
-    },
-    {
-      "id": "2",
-      "name": "Fablun Quote",
-      "type": "n8n-nodes-fablun.fablun",
-      "typeVersion": 1,
-      "position": [480, 300],
+      "position": [160, 40],
       "parameters": {
-        "resource": "account",
-        "operation": "quote",
-        "model": "h3-max-turbo",
-        "resolution": "768P",
-        "duration": 5,
-        "aspectRatio": "16:9",
-        "prompt": "Sunset aerial over mountain ridge"
+        "content": "## Fablun Multi-Model Video Quote & Generate\n1. Get your API key at https://fablun.com/console#keys?ref=n8n-example\n2. Quotes cost in USD first, then generates video + native audio.\n3. For a full 3-shot storyboard pipeline, see `templates/03-multi-shot-ai-video-pipeline.json`.",
+        "height": 170,
+        "width": 720,
+        "color": 5
       }
     },
     {
+      "id": "2",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 280],
+      "parameters": {}
+    },
+    {
       "id": "3",
+      "name": "Fablun Quote",
+      "type": "n8n-nodes-fablun.fablun",
+      "typeVersion": 1,
+      "position": [480, 280],
+      "parameters": {
+        "resource": "account",
+        "operation": "quote",
+        "model": "h3-pro",
+        "resolution": "480p",
+        "duration": 5,
+        "aspectRatio": "16:9",
+        "prompt": "Sunset aerial over coastal cliffs"
+      }
+    },
+    {
+      "id": "4",
       "name": "Fablun Generate Video",
       "type": "n8n-nodes-fablun.fablun",
       "typeVersion": 1,
-      "position": [740, 300],
+      "position": [760, 280],
       "parameters": {
         "resource": "video",
         "operation": "generate",
-        "model": "h3-max-turbo",
-        "prompt": "Sunset aerial over mountain ridge",
-        "resolution": "768P",
+        "model": "h3-pro",
+        "prompt": "Sunset aerial over coastal cliffs, slow cinematic dolly forward",
+        "resolution": "480p",
         "duration": 5,
         "aspectRatio": "16:9",
+        "generateAudio": true,
         "waitForCompletion": true,
         "downloadBinary": true
       }
@@ -53,5 +67,7 @@
     }
   },
   "active": false,
-  "settings": {}
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

@@ -1,0 +1,44 @@
+{
+  "node": "n8n-nodes-fablun.fablun",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": [
+    "AI",
+    "Marketing",
+    "Utility"
+  ],
+  "subcategories": {
+    "AI": [
+      "Multimedia"
+    ]
+  },
+  "alias": [
+    "Fablun",
+    "AI Video",
+    "Video Object Swap",
+    "Character Swap",
+    "Product Video Swap",
+    "H3 Pro",
+    "H3 Max",
+    "MAGI-2",
+    "Seedance",
+    "Kling",
+    "Veo",
+    "FLUX",
+    "GPT Image 2",
+    "UGC Ads",
+    "fal alternative"
+  ],
+  "resources": {
+    "credentialDocumentation": [
+      {
+        "url": "https://fablun.com/console#keys"
+      }
+    ],
+    "primaryDocumentation": [
+      {
+        "url": "https://fablun.com/docs"
+      }
+    ]
+  }
+}
