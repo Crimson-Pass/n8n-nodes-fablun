@@ -92,13 +92,18 @@ check(credSrc.includes('test: ICredentialTestRequest'), 'FablunApi.credentials.t
 const publishYml = fs.readFileSync(path.join(ROOT, '.github/workflows/publish.yml'), 'utf8');
 check(publishYml.includes('id-token: write'), 'publish.yml must grant id-token: write for npm OIDC provenance');
 check(publishYml.includes('--provenance'), 'publish.yml must run npm publish --provenance');
+check(
+	!/^\s*registry-url\s*:/m.test(publishYml),
+	'publish.yml must omit setup-node registry-url when using pure OIDC Trusted Publishing without NODE_AUTH_TOKEN',
+);
 check(fs.existsSync(path.join(ROOT, '.github/workflows/ci.yml')), 'Missing .github/workflows/ci.yml');
 
-// 5. Validate README & Submission Kit free of $1 free bait
+// 5. Validate README & Submission Kit free of $1 free bait and malformed /console#...? URLs
 for (const docRel of ['README.md', 'templates/N8N_SUBMISSION_KIT.md']) {
 	const doc = fs.readFileSync(path.join(ROOT, docRel), 'utf8');
 	check(!/\$1(?:\.00)?\s*free/i.test(doc), `${docRel}: must not contain "$1 free" bait copy`);
 	check(!/fablun\.com\/dashboard/i.test(doc), `${docRel}: must not reference legacy /dashboard URL`);
+	check(!/\/console#[^\s"')\]\[(`]*\?/i.test(doc), `${docRel}: query params (?ref=...) must precede #fragment in /console URLs`);
 }
 
 // 6. Validate all template & example workflow JSONs
@@ -121,6 +126,7 @@ for (const rel of templateFiles) {
 	const raw = fs.readFileSync(full, 'utf8');
 	check(!/sk-fablun-[A-Za-z0-9]{8,}/.test(raw), `${rel}: potential hardcoded Fablun API key detected`);
 	check(!/\$1(?:\.00)?\s*free/i.test(raw), `${rel}: must not contain "$1 free" bait copy`);
+	check(!/\/console#[^\s"')\]\[(`]*\?/i.test(raw), `${rel}: query params (?ref=...) must precede #fragment in /console URLs`);
 
 	const wf = JSON.parse(raw);
 	check(typeof wf.name === 'string' && wf.name.length > 5, `${rel}: workflow must have a descriptive name`);

@@ -8,7 +8,7 @@
       "typeVersion": 1,
       "position": [160, 40],
       "parameters": {
-        "content": "## Fablun H3 Pro Quickstart ($0.025/s · $0.125/5s)\n1. Get your API key at https://fablun.com/console#keys?ref=n8n-example\n2. Replace `videoUrl` and `refImageUrls` with your public https:// MP4 & product PNG.\n3. For full Google Sheets batch automation, see `templates/01-ecommerce-sku-batch-swap.json`.",
+        "content": "## Fablun H3 Pro Quickstart ($0.025/s · $0.125/5s)\n1. Get your API key at https://fablun.com/console?ref=n8n-example#keys\n2. Replace `videoUrl` and `refImageUrls` with your public https:// MP4 & product PNG.\n3. For full Google Sheets batch automation, see `templates/01-ecommerce-sku-batch-swap.json`.",
         "height": 170,
         "width": 620,
         "color": 5

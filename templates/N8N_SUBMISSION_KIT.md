@@ -65,7 +65,7 @@ For every `pending` row in your sheet, this workflow:
 
 ## Prerequisites
 1. Install the **`n8n-nodes-fablun`** community node.
-2. Create your API key at [fablun.com/console#keys](https://fablun.com/console#keys?ref=n8n-ecom-swap) and add **Fablun API** credentials.
+2. Create your API key at [fablun.com/console#keys](https://fablun.com/console?ref=n8n-ecom-swap#keys) and add **Fablun API** credentials.
 3. Create a Google Sheet with a `SKUs` tab containing columns: `sku_id`, `product_name`, `source_video_url`, `product_image_url`, `target_object`, `aspect_ratio`, `status`, `output_video_url`, `task_id`, `render_seconds`, `cost_usd`, `error`.
 
 ## How to customize
@@ -98,7 +98,7 @@ Stop reshooting winning hooks. Drop **1 proven viral TikTok/Reels clip** and a l
 - **10 UGC Ad Variants (5s, `720p`):** **`$2.60` total** (`$0.260/variant`).
 
 ## Prerequisites
-1. Install **`n8n-nodes-fablun`** and add **Fablun API** credentials from [fablun.com/console#keys](https://fablun.com/console#keys?ref=n8n-ugc-factory).
+1. Install **`n8n-nodes-fablun`** and add **Fablun API** credentials from [fablun.com/console#keys](https://fablun.com/console?ref=n8n-ugc-factory#keys).
 2. Connect your **Slack** credential (or swap for Discord / Telegram / Feishu / Email).
 ```
 
@@ -123,6 +123,6 @@ Produce multi-shot AI commercials without juggling 4 vendor accounts or monthly 
 4. Compiles an ordered delivery manifest with total duration, render time, and USD spend, and pushes it to your downstream webhook, video stitcher (FFmpeg/Creatomate/Shotstack), or Google Drive.
 
 ## Prerequisites
-1. Install **`n8n-nodes-fablun`** and configure **Fablun API** credentials from [fablun.com/console#keys](https://fablun.com/console#keys?ref=n8n-multi-shot).
+1. Install **`n8n-nodes-fablun`** and configure **Fablun API** credentials from [fablun.com/console#keys](https://fablun.com/console?ref=n8n-multi-shot#keys).
 2. Update the final webhook URL (or swap it for Google Drive / Notion / Slack).
 ```

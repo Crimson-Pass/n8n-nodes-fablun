@@ -8,7 +8,7 @@
       "typeVersion": 1,
       "position": [80, -140],
       "parameters": {
-        "content": "## Viral UGC Character / Product Swap Ad Factory ($0.125 / Variant)\nPaste **1 proven viral TikTok/Reels video** + **up to 10 character or product URLs** in an n8n web form → automatically generate a full batch of motion-locked UGC ad variations with retry protection and Slack delivery.\n\n### Cost Anchor (10 Ad Variants = `$1.25` Total)\n- **Fablun H3 Pro (`480p`, 5s):** `$0.025/s` = **`$0.125/variant`** (vs `$15.00–$22.50` for 10 clips on fal Recast — **12–18x cheaper**).\n- **Fablun H3 Pro (`720p`, 5s):** `$0.052/s` = **`$0.260/variant`**.\n\n### 3-Step Quickstart\n1. Create your API key at [fablun.com/console#keys?ref=YOUR_REF_OR_n8n_ugc_factory](https://fablun.com/console#keys?ref=YOUR_REF_OR_n8n_ugc_factory) and attach it to **Fablun API** credentials.\n2. Connect your **Slack** credential (or replace Slack with Discord / Telegram / Feishu webhook).\n3. Click **Test workflow**, fill the form with 1 source MP4 URL + reference image URLs (one per line), and launch!",
+        "content": "## Viral UGC Character / Product Swap Ad Factory ($0.125 / Variant)\nPaste **1 proven viral TikTok/Reels video** + **up to 10 character or product URLs** in an n8n web form → automatically generate a full batch of motion-locked UGC ad variations with retry protection and Slack delivery.\n\n### Cost Anchor (10 Ad Variants = `$1.25` Total)\n- **Fablun H3 Pro (`480p`, 5s):** `$0.025/s` = **`$0.125/variant`** (vs `$15.00–$22.50` for 10 clips on fal Recast — **12–18x cheaper**).\n- **Fablun H3 Pro (`720p`, 5s):** `$0.052/s` = **`$0.260/variant`**.\n\n### 3-Step Quickstart\n1. Create your API key at [fablun.com/console?ref=YOUR_REF_OR_n8n_ugc_factory#keys](https://fablun.com/console?ref=YOUR_REF_OR_n8n_ugc_factory#keys) and attach it to **Fablun API** credentials.\n2. Connect your **Slack** credential (or replace Slack with Discord / Telegram / Feishu webhook).\n3. Click **Test workflow**, fill the form with 1 source MP4 URL + reference image URLs (one per line), and launch!",
         "height": 320,
         "width": 1340,
         "color": 6
@@ -204,7 +204,7 @@
           "value": "YOUR_SLACK_CHANNEL_ID",
           "mode": "id"
         },
-        "text": "=:warning: *UGC Variant Failed (100% Auto-Refunded)*\n• Variant: `{{ $('Loop Ad Variants').item.json.variantLabel }}`\n• Error: {{ $json.error || 'Unknown swap error' }}\n• Console: https://fablun.com/console#billing?ref=YOUR_REF_OR_n8n_ugc_factory",
+        "text": "=:warning: *UGC Variant Failed (100% Auto-Refunded)*\n• Variant: `{{ $('Loop Ad Variants').item.json.variantLabel }}`\n• Error: {{ $json.error || 'Unknown swap error' }}\n• Console: https://fablun.com/console?ref=YOUR_REF_OR_n8n_ugc_factory#billing",
         "otherOptions": {}
       },
       "credentials": {
