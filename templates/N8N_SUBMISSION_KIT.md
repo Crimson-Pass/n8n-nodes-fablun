@@ -35,7 +35,7 @@ Since **May 1, 2026**, n8n rejects locally published packages (`npm publish` fro
 
 ## Part B: Copy-Paste Templates for `n8n.io/workflows`
 
-> **Attribution Tip:** Before uploading each JSON to `n8n.io/workflows`, replace `YOUR_REF_OR_...` in the Sticky Notes with your official Fablun referral/campaign tag (e.g., `?ref=n8n-official` or a creator's affiliate code).
+> **Attribution Tip:** Before uploading each JSON to `n8n.io/workflows`, templates are pre-tagged with official campaign tags (`?ref=n8n_ecom_swap`, `?ref=n8n_ugc_factory`, `?ref=n8n_multi_shot`); replace with a creator affiliate code if publishing under a partner account.
 
 ---
 
