@@ -34,11 +34,15 @@ jobs:
       - name: Build TypeScript & assets
         run: npm run build
 
-      - name: Run n8n Verified compliance & template linter
+      - name: Check package and workflow templates
         run: npm run lint
 
       - name: Run unit & node execution tests
         run: npm test
+
+      - name: Run official n8n pre-publish scan
+        if: matrix.node-version == '22'
+        run: npm run scan
 
       - name: Verify npm pack contents
         run: npm pack --dry-run

@@ -23,6 +23,7 @@
   "homepage": "https://fablun.com",
   "author": {
     "name": "Fablun",
+    "email": "support@fablun.com",
     "url": "https://fablun.com"
   },
   "repository": {
@@ -35,6 +36,7 @@
   "scripts": {
     "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && npx tsc && node -e \"const fs=require('fs');fs.mkdirSync('dist/nodes/Fablun',{recursive:true});fs.copyFileSync('nodes/Fablun/fablun.svg','dist/nodes/Fablun/fablun.svg');fs.copyFileSync('nodes/Fablun/Fablun.node.json','dist/nodes/Fablun/Fablun.node.json');\"",
     "lint": "node scripts/lint.mjs",
+    "scan": "npm exec --yes --ignore-scripts --package=@n8n/scan-community-package@1.7.0 -- scan-community-package .",
     "test": "node --test test/*.test.mjs",
     "prepublishOnly": "npm run build && npm run lint && npm test"
   },

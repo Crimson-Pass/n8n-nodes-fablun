@@ -26,8 +26,10 @@ async function resolveMediaInput(
 		if (trimmed.startsWith('https://') || trimmed.startsWith('data:')) {
 			return trimmed;
 		}
-		throw new Error(
-			`Expected a public https:// URL (or data: URI), or leave blank and provide a Binary Property name (got "${trimmed}").`,
+		throw new NodeOperationError(
+			ctx.getNode(),
+			'Enter an HTTPS URL or data URI, or leave the URL blank and select a binary property.',
+			{ itemIndex },
 		);
 	}
 	const prop = String(binaryPropertyName || '').trim();
@@ -75,7 +77,7 @@ export class Fablun implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Fablun',
 		name: 'fablun',
-		icon: 'file:fablun.svg',
+		icon: { light: 'file:fablun.svg', dark: 'file:fablun.svg' },
 		group: ['transform'],
 		version: 1,
 		usableAsTool: true,
@@ -115,7 +117,7 @@ export class Fablun implements INodeType {
 				displayOptions: { show: { resource: ['video'] } },
 				options: [
 					{
-						name: 'Generate Video',
+						name: 'Generate',
 						value: 'generate',
 						description: 'Generate video from text, first frame, or first+last frames across 19+ models',
 						action: 'Generate video',
@@ -143,7 +145,7 @@ export class Fablun implements INodeType {
 				displayOptions: { show: { resource: ['image'] } },
 				options: [
 					{
-						name: 'Generate Image',
+						name: 'Generate',
 						value: 'generate',
 						description: 'Generate or edit images across FLUX 3, GPT Image 2, H3 Image, Nano Banana, and Seedream',
 						action: 'Generate image',
@@ -159,7 +161,7 @@ export class Fablun implements INodeType {
 				displayOptions: { show: { resource: ['task'] } },
 				options: [
 					{
-						name: 'Cancel Task',
+						name: 'Cancel',
 						value: 'cancel',
 						description: 'Cancel a queued or running task for 100% automatic USD refund',
 						action: 'Cancel task',
@@ -207,6 +209,7 @@ export class Fablun implements INodeType {
 				displayName: 'Model',
 				name: 'model',
 				type: 'string',
+				required: true,
 				default: 'h3-pro',
 				displayOptions: {
 					show: { resource: ['video', 'image', 'account'], operation: ['generate', 'quote'] },
@@ -419,7 +422,7 @@ export class Fablun implements INodeType {
 						name: 'idempotencyKey',
 						type: 'string',
 						default: '',
-						description: 'Optional deduplication key (e.g. sku-{{$json.sku_id}}-{{$execution.id}}) to prevent double-billing on retries',
+						description: 'Reuse a unique key for the same request to prevent duplicate charges on retries',
 					},
 					{
 						displayName: 'Poll Interval (Seconds)',
@@ -683,16 +686,7 @@ export class Fablun implements INodeType {
 					elapsedSeconds: (Date.now() - startedAt) / 1000,
 				});
 
-				if (failOnTaskError && task.status !== 'succeeded') {
-					const errObj = task.error as Record<string, unknown> | string | undefined;
-					const errDetail =
-						typeof errObj === 'object' && errObj ? String(errObj.message || '') : String(errObj || '');
-					throw new FablunApiError(
-						`Fablun task ${taskId} ended with status "${String(task.status || 'failed')}"` +
-							`${errDetail ? `: ${errDetail}` : ''}. Failed or cancelled tasks are 100% auto-refunded.`,
-						{ status: 500, code: 'task_failed', requestId: taskId, actionUrl: `${client.baseUrl}/console` },
-					);
-				}
+				if (failOnTaskError) client.assertTaskSucceeded(taskId, task);
 
 				const download = this.getNodeParameter('downloadBinary', i, true) as boolean;
 				const outItem: INodeExecutionData = {

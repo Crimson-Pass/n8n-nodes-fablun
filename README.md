@@ -2,7 +2,7 @@
 
 **`$0.025/s` (`$0.125/5s`) Video Object Swap & Multi-Model AI Video/Image API for n8n — 12–18× cheaper than fal Recast.**
 
-Official **n8n community node** (n8n Cloud–compatible, zero runtime dependencies, `usableAsTool: true` for AI Agents) for [Fablun](https://fablun.com/?utm_source=github&utm_medium=plugin&utm_campaign=n8n) — one API key & shared pay-as-you-go USD balance for **H3 Pro Object & Character Video Swap** plus **19+ frontier video & image models** (**H3 Max, MAGI-2, Seedance 2.5, Kling 4.0, Veo 3.1, FLUX 3, GPT Image 2, Nano Banana Pro**).
+Fablun’s **n8n community node** (zero runtime dependencies, `usableAsTool: true` for AI Agents) for [Fablun](https://fablun.com/?utm_source=github&utm_medium=plugin&utm_campaign=n8n) — one API key & shared pay-as-you-go USD balance for **H3 Pro Object & Character Video Swap** plus **19+ frontier video & image models** (**H3 Max, MAGI-2, Seedance 2.5, Kling 4.0, Veo 3.1, FLUX 3, GPT Image 2, Nano Banana Pro**).
 
 | Workflow Cost Benchmark (5s Clip) | Fablun (`n8n-nodes-fablun`) | fal.ai Recast |
 | :--- | :--- | :--- |
@@ -29,10 +29,10 @@ Publishing to `n8n.io/workflows`? Copy-paste titles, SEO descriptions, and tags 
 
 ## Supported Operations & Production Reliability
 - **Video → Swap Product / Character (H3 Pro)**: Replace products or performers in real MP4 footage via `https://` URL or binary file upload (`/api/v3/uploads` with SHA-256 deduplication), preserving hand grip, camera motion, lighting, and audio.
-- **Video → Generate Video**: Text-to-Video, Image-to-Video, and First/Last-Frame transitions (URL or binary) across `h3-pro`, `h3-max`, `h3-max-turbo`, `magi-2`, `seedance-2.5`, `kling-4.0`, `veo-3.1`, and more.
+- **Video → Generate**: Text-to-Video, Image-to-Video, and First/Last-Frame transitions (URL or binary) across `h3-pro`, `h3-max`, `h3-max-turbo`, `magi-2`, `seedance-2.5`, `kling-4.0`, `veo-3.1`, and more.
 - **Video → Reference to Video (H3 Pro)**: Multi-reference remixing with up to 2 videos + 4 images.
-- **Image → Generate Image**: Generate or edit images across `h3-image`, `flux-3`, `gpt-image-2`, `nano-banana-pro`, `seedream-5.5`, `kling-image-4.0`.
-- **Task → Get Status / Cancel Task**.
+- **Image → Generate**: Generate or edit images across `h3-image`, `flux-3`, `gpt-image-2`, `nano-banana-pro`, `seedream-5.5`, `kling-image-4.0`.
+- **Task → Get Status / Cancel**.
 - **Account & Catalog → List Models / Quote Cost (USD) / Get Balance**.
 
 ### Engineered for n8n Cloud & High-Volume Batches
@@ -42,12 +42,14 @@ Publishing to `n8n.io/workflows`? Copy-paste titles, SEO descriptions, and tags 
 
 ---
 
-## Installation in n8n
+## Installation in self-hosted n8n
 1. Go to **Settings → Community Nodes** in n8n.
 2. Click **Install a community node** and enter **`n8n-nodes-fablun`**.
 3. Add **Fablun API** credentials using your API key from [fablun.com/console#keys](https://fablun.com/console?utm_source=github&utm_medium=plugin&utm_campaign=n8n#keys).
 
-## Verified Release Pipeline (npm OIDC Provenance)
+## Release checks and npm provenance
+Run `npm run build && npm run lint && npm test && npm run scan` before release. The official scanner checks the source and the packaged files locally. After publication, run `npx --ignore-scripts @n8n/scan-community-package@1.7.0 n8n-nodes-fablun@0.2.0` to verify npm provenance and attested source. n8n reviews the listing separately.
+
 Releases are published exclusively through GitHub Actions (`.github/workflows/publish.yml`) using **npm Trusted Publishing (`id-token: write` + `npm publish --provenance --access public`)** in compliance with n8n Verified Community Nodes provenance requirements.
 
 ## License

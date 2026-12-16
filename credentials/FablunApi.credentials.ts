@@ -8,6 +8,7 @@ import type {
 export class FablunApi implements ICredentialType {
 	name = 'fablunApi';
 	displayName = 'Fablun API';
+	icon: ICredentialType['icon'] = { light: 'file:../nodes/Fablun/fablun.svg', dark: 'file:../nodes/Fablun/fablun.svg' };
 	documentationUrl = 'https://fablun.com/docs';
 
 	properties: INodeProperties[] = [

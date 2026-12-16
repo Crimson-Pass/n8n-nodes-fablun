@@ -432,3 +432,49 @@ test('waitForTask times out cleanly with console guidance', async () => {
 	);
 	assert.ok(clock > 0);
 });
+
+test('transport failures keep retry limits and error codes across requests, uploads, downloads and polling', async () => {
+	const calls = [];
+	const delays = [];
+	const client = new FablunClient({
+		apiKey: 'test-only',
+		baseUrl,
+		maxRetries: 1,
+		httpRequestImpl: async ({ method }) => {
+			calls.push(method);
+			throw new Error('connection dropped');
+		},
+		sleepImpl: async (ms) => { delays.push(ms); },
+	});
+	for (const [run, code, expectedCalls] of [
+		[() => client.getBalance(), 'network_error', ['GET', 'GET']],
+		[() => client.uploadMedia(Buffer.from('test'), 'item.png', 'image/png'), 'upload_network_error', ['POST', 'POST']],
+		[() => client.downloadBinary('gen_one', { status: 'succeeded', video_url: 'https://example.com/result.mp4' }), 'download_network_error', ['GET', 'GET']],
+		[() => client.cancelTask('gen_one'), 'network_error', ['POST']],
+		[() => client.waitForTask('gen_one', { maxConsecutiveErrors: 1 }), 'network_error', ['GET', 'GET', 'GET', 'GET']],
+	]) {
+		await assert.rejects(run, (err) => err instanceof FablunApiError && err.code === code && err.retryable);
+		assert.deepEqual(calls.splice(0), expectedCalls);
+	}
+	assert.deepEqual(delays, [1000, 1000, 1000, 1000, 2000, 1000]);
+});
+
+test('invalid media input reports the item index without exposing the supplied URL', async () => {
+	const node = new Fablun();
+	const params = { resource: 'video', operation: 'swap', videoUrl: 'http://example.com/private-clip' };
+	const ctx = {
+		getInputData: () => [{ json: {} }],
+		getCredentials: async () => ({ apiKey: 'test-only', baseUrl }),
+		getNodeParameter: (key, _index, fallback) => params[key] ?? fallback,
+		getNode: () => ({ name: 'Fablun', type: 'n8n-nodes-fablun.fablun', typeVersion: 1, position: [0, 0], id: 'n1', parameters: {} }),
+		continueOnFail: () => false,
+	};
+	await assert.rejects(() => node.execute.call(ctx), (error) =>
+		error.name === 'NodeOperationError' && error.context.itemIndex === 0 &&
+		error.message.includes('HTTPS') && !error.message.includes('private-clip'));
+	ctx.continueOnFail = () => true;
+	const [[item]] = await node.execute.call(ctx);
+	assert.equal(item.pairedItem.item, 0);
+	assert.match(item.json.error, /HTTPS/);
+	assert.doesNotMatch(item.json.error, /private-clip/);
+});

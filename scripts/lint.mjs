@@ -218,11 +218,11 @@ for (const rel of templateFiles) {
 }
 
 if (errors.length > 0) {
-	console.error(`n8n Verified lint failed with ${errors.length} issue(s):`);
+	console.error(`Repository lint failed with ${errors.length} issue(s):`);
 	for (const err of errors) console.error(`  - ${err}`);
 	process.exit(1);
 }
 
 console.log(
-	`OK: n8n-nodes-fablun v${pkg.version} passed all n8n Cloud/Verified checks (${tsFiles.length} source files, ${templateFiles.length} workflows).`,
+	`OK: n8n-nodes-fablun v${pkg.version} passed repository checks (${tsFiles.length} source files, ${templateFiles.length} workflows).`,
 );

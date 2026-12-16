@@ -4,12 +4,13 @@
   "codexVersion": "1.0",
   "categories": [
     "AI",
-    "Marketing",
+    "Marketing & Content",
     "Utility"
   ],
   "subcategories": {
     "AI": [
-      "Multimedia"
+      "Root Nodes",
+      "Tools"
     ]
   },
   "alias": [

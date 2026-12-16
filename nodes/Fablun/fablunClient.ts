@@ -195,6 +195,15 @@ export interface FablunClientOptions {
 	requestTimeoutMs?: number;
 }
 
+// The node converts the final failure to a NodeApiError with the correct input item.
+async function attemptRequest<T>(run: () => Promise<T>): Promise<{ ok: true; value: T } | { ok: false; error: unknown }> {
+	try {
+		return { ok: true, value: await run() };
+	} catch (error) {
+		return { ok: false, error };
+	}
+}
+
 function getHeaderCaseInsensitive(
 	headers: Record<string, string | string[] | undefined> | undefined,
 	name: string,
@@ -317,30 +326,29 @@ export class FablunClient {
 		let attempt = 0;
 
 		while (true) {
-			let res: FablunHttpResponse;
-			try {
-				res = await this.httpRequestImpl({
-					method,
-					url,
-					headers,
-					body: rawBody,
-					encoding: 'text',
-					timeoutMs: this.requestTimeoutMs,
-				});
-			} catch (err) {
+			const result = await attemptRequest(() => this.httpRequestImpl({
+				method,
+				url,
+				headers,
+				body: rawBody,
+				encoding: 'text',
+				timeoutMs: this.requestTimeoutMs,
+			}));
+			if (!result.ok) {
 				if (canRetryTransport && attempt < this.maxRetries) {
 					attempt += 1;
 					await this.sleepImpl(Math.min(1000 * 2 ** (attempt - 1), 8000));
 					continue;
 				}
-				const detail = err instanceof Error ? err.message : String(err);
+				const { error } = result;
+				const detail = error instanceof Error ? error.message : String(error);
 				throw new FablunApiError(`Network error calling Fablun API: ${detail}`, {
 					status: 0,
 					code: 'network_error',
 					retryable: true,
 				});
 			}
-
+			const res = result.value;
 			const status = Number(res.statusCode || 0);
 			const retryRaw = getHeaderCaseInsensitive(res.headers, 'retry-after');
 			const retryAfter = retryRaw ? Number(retryRaw) : NaN;
@@ -420,35 +428,34 @@ export class FablunClient {
 		let attempt = 0;
 
 		while (true) {
-			let res: FablunHttpResponse;
-			try {
-				res = await this.httpRequestImpl({
-					method: 'POST',
-					url,
-					headers: {
-						Accept: 'application/json',
-						Authorization: `Bearer ${this.apiKey}`,
-						'Content-Type': multipart.contentType,
-						'User-Agent': USER_AGENT,
-					},
-					body: multipart.body,
-					encoding: 'text',
-					timeoutMs: Math.max(this.requestTimeoutMs, 120_000),
-				});
-			} catch (err) {
+			const result = await attemptRequest(() => this.httpRequestImpl({
+				method: 'POST',
+				url,
+				headers: {
+					Accept: 'application/json',
+					Authorization: `Bearer ${this.apiKey}`,
+					'Content-Type': multipart.contentType,
+					'User-Agent': USER_AGENT,
+				},
+				body: multipart.body,
+				encoding: 'text',
+				timeoutMs: Math.max(this.requestTimeoutMs, 120_000),
+			}));
+			if (!result.ok) {
 				if (attempt < this.maxRetries) {
 					attempt += 1;
 					await this.sleepImpl(Math.min(1000 * 2 ** (attempt - 1), 8000));
 					continue;
 				}
-				const detail = err instanceof Error ? err.message : String(err);
+				const { error } = result;
+				const detail = error instanceof Error ? error.message : String(error);
 				throw new FablunApiError(`Network error uploading media to Fablun: ${detail}`, {
 					status: 0,
 					code: 'upload_network_error',
 					retryable: true,
 				});
 			}
-
+			const res = result.value;
 			const status = Number(res.statusCode || 0);
 			if (RETRYABLE_HTTP_STATUSES.has(status) && attempt < this.maxRetries) {
 				attempt += 1;
@@ -745,11 +752,9 @@ export class FablunClient {
 		let consecutiveErrors = 0;
 
 		while (true) {
-			let task: Record<string, unknown>;
-			try {
-				task = await this.getTask(taskId);
-				consecutiveErrors = 0;
-			} catch (err) {
+			const result = await attemptRequest(() => this.getTask(taskId));
+			if (!result.ok) {
+				const err = result.error;
 				const retryable = err instanceof FablunApiError && err.retryable;
 				if (retryable && consecutiveErrors < maxConsecutiveErrors && Date.now() - start < timeoutMs) {
 					consecutiveErrors += 1;
@@ -759,6 +764,8 @@ export class FablunClient {
 				}
 				throw err;
 			}
+			const task = result.value;
+			consecutiveErrors = 0;
 
 			if (TERMINAL_STATUSES.has(String(task.status || ''))) return task;
 			const elapsed = Date.now() - start;
@@ -832,22 +839,23 @@ export class FablunClient {
 		};
 	}
 
+	assertTaskSucceeded(taskId: string, task: Record<string, unknown>): void {
+		if (task.status === 'succeeded') return;
+		const error = task.error as Record<string, unknown> | string | undefined;
+		const detail = typeof error === 'object' && error ? String(error.message || '') : String(error || '');
+		throw new FablunApiError(
+			`Fablun task ${taskId} ended with status "${String(task.status || 'failed')}"` +
+				`${detail ? `: ${detail}` : ''}. Failed or cancelled tasks are 100% auto-refunded.`,
+			{ status: 500, code: 'task_failed', requestId: taskId, actionUrl: `${this.baseUrl}/console` },
+		);
+	}
+
 	async downloadBinary(
 		taskId: string,
 		task: Record<string, unknown>,
 	): Promise<{ buffer: Buffer; contentType: string; url: string }> {
 		this.requireKey();
-		if (task.status !== 'succeeded') {
-			const errObj = task.error as Record<string, unknown> | string | undefined;
-			const errMsg = typeof errObj === 'object' && errObj ? String(errObj.message || '') : String(errObj || '');
-			throw new FablunApiError(
-				`Task ${taskId} did not succeed (status=${String(task.status || '')}${errMsg ? `: ${errMsg}` : ''}). Failed jobs are auto-refunded.`,
-				{
-					code: 'task_failed',
-					requestId: taskId,
-				},
-			);
-		}
+		this.assertTaskSucceeded(taskId, task);
 		const mediaUrl = this.resolveDownloadUrl(taskId, task);
 		if (!mediaUrl) {
 			throw new FablunApiError(`No media URL available for ${taskId}.`, { code: 'missing_media', requestId: taskId });
@@ -859,29 +867,28 @@ export class FablunClient {
 
 		let attempt = 0;
 		while (true) {
-			let res: FablunHttpResponse;
-			try {
-				res = await this.httpRequestImpl({
-					method: 'GET',
-					url: mediaUrl,
-					headers,
-					encoding: 'arraybuffer',
-					timeoutMs: Math.max(this.requestTimeoutMs, 120_000),
-				});
-			} catch (err) {
+			const result = await attemptRequest(() => this.httpRequestImpl({
+				method: 'GET',
+				url: mediaUrl,
+				headers,
+				encoding: 'arraybuffer',
+				timeoutMs: Math.max(this.requestTimeoutMs, 120_000),
+			}));
+			if (!result.ok) {
 				if (attempt < this.maxRetries) {
 					attempt += 1;
 					await this.sleepImpl(Math.min(1000 * 2 ** (attempt - 1), 8000));
 					continue;
 				}
-				const detail = err instanceof Error ? err.message : String(err);
+				const { error } = result;
+				const detail = error instanceof Error ? error.message : String(error);
 				throw new FablunApiError(`Network error downloading media for ${taskId}: ${detail}`, {
 					code: 'download_network_error',
 					requestId: taskId,
 					retryable: true,
 				});
 			}
-
+			const res = result.value;
 			const status = Number(res.statusCode || 0);
 			if (RETRYABLE_HTTP_STATUSES.has(status) && attempt < this.maxRetries) {
 				attempt += 1;
