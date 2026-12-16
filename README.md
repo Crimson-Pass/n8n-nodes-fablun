@@ -38,7 +38,7 @@ Publishing to `n8n.io/workflows`? Copy-paste titles, SEO descriptions, and tags 
 ### Engineered for n8n Cloud & High-Volume Batches
 - **Zero Runtime Dependencies & Cloud-Safe Transport:** Uses `this.helpers.httpRequest` and `n8n-workflow`'s `sleep` (no `node:*` imports, no `fetch`, no `setTimeout`), plus `usableAsTool: true` for n8n AI Agents.
 - **Normalized Downstream JSON:** Every generation returns consistent top-level fields (`taskId`, `status`, `model`, `mediaUrl`, `videoUrl`, `imageUrl`, `elapsedSeconds`, `estimatedCostUsd`, `consoleUrl`) alongside the full raw API response so Google Sheets, Airtable, Slack, and Notion mappings never break across models.
-- **Resilient Long-Task Polling:** Configurable `pollIntervalSeconds` & `timeoutSeconds` (default 600s), automatic retry with `Retry-After` on `429`/`502`/`503`/`504` and transient poll hiccups, `Idempotency-Key` support, and clear EN/CN guidance for `401`/`402` errors pointing to `https://fablun.com/console`.
+- **Resilient Long-Task Polling:** Configurable `pollIntervalSeconds` & `timeoutSeconds` (default 600s), automatic retry with `Retry-After` on `429`/`502`/`503`/`504` and transient poll hiccups, `Idempotency-Key` support, and English guidance for `401`/`402` errors pointing to `https://fablun.com/console`.
 
 ---
 
@@ -48,7 +48,7 @@ Publishing to `n8n.io/workflows`? Copy-paste titles, SEO descriptions, and tags 
 3. Add **Fablun API** credentials using your API key from [fablun.com/console#keys](https://fablun.com/console?utm_source=github&utm_medium=plugin&utm_campaign=n8n#keys).
 
 ## Release checks and npm provenance
-Run `npm run build && npm run lint && npm test && npm run scan` before release. The official scanner checks the source and the packaged files locally. After publication, run `npx --ignore-scripts @n8n/scan-community-package@1.7.0 n8n-nodes-fablun@0.2.0` to verify npm provenance and attested source. n8n reviews the listing separately.
+Run `npm run build && npm run lint && npm test && npm run scan` before release. The official scanner checks the source and the packaged files locally. After publication, run `npx --ignore-scripts @n8n/scan-community-package@1.7.0 n8n-nodes-fablun@0.2.1` to verify npm provenance and attested source. n8n reviews the listing separately.
 
 Releases are published exclusively through GitHub Actions (`.github/workflows/publish.yml`) using **npm Trusted Publishing (`id-token: write` + `npm publish --provenance --access public`)** in compliance with n8n Verified Community Nodes provenance requirements.
 

@@ -228,6 +228,18 @@ test('upload multipart + caching, swap, router generate, image, cancel, and poll
 	assert.ok(state.cancelled.includes('gen_n8n002'));
 });
 
+test('missing credentials give English guidance and a link without making a request', () => {
+	const client = new FablunClient({
+		apiKey: '',
+		baseUrl,
+		httpRequestImpl: async () => assert.fail('Missing credentials must stop before the request'),
+	});
+	assert.throws(() => client.requireKey(), (err) =>
+		err instanceof FablunApiError && err.status === 401 && err.code === 'missing_api_key' &&
+		err.actionUrl === `${baseUrl}/console#keys` && /Missing Fablun API key/.test(err.message) &&
+		!/\p{Script=Han}/u.test(err.message));
+});
+
 test('401 and 402 errors attach /console#keys and /console#billing guidance without $1 free bait', async () => {
 	const client = new FablunClient({
 		apiKey: 'sk-n8n-test',
@@ -243,6 +255,8 @@ test('401 and 402 errors attach /console#keys and /console#billing guidance with
 			(err) =>
 				err instanceof FablunApiError &&
 				err.status === 402 &&
+				err.actionUrl === `${baseUrl}/console#billing` &&
+				!/\p{Script=Han}/u.test(err.message) &&
 				String(err.message).includes('/console#billing') &&
 				!String(err.message).toLowerCase().includes('$1.00 free'),
 		);
@@ -257,6 +271,8 @@ test('401 and 402 errors attach /console#keys and /console#billing guidance with
 			(err) =>
 				err instanceof FablunApiError &&
 				err.status === 401 &&
+				err.actionUrl === `${baseUrl}/console#keys` &&
+				!/\p{Script=Han}/u.test(err.message) &&
 				String(err.message).includes('/console#keys'),
 		);
 	} finally {

@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-fablun",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Official n8n community node for Fablun AI Video & Image API — $0.025/s ($0.125/5s) H3 Pro Object/Character Video Swap & 19+ multi-model video/image generation (12-18x cheaper than fal Recast).",
   "keywords": [
     "n8n-community-node-package",

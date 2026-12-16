@@ -1,7 +1,7 @@
 import { sleep as n8nSleep } from 'n8n-workflow';
 
 export const DEFAULT_BASE_URL = 'https://fablun.com';
-export const USER_AGENT = 'n8n-nodes-fablun/0.2.0';
+export const USER_AGENT = 'n8n-nodes-fablun/0.2.1';
 export const TERMINAL_STATUSES = new Set(['succeeded', 'failed', 'cancelled', 'expired']);
 export const NATIVE_VIDEO_MODELS = new Set(['h3-pro', 'h3-standard']);
 export const NATIVE_IMAGE_MODELS = new Set(['h3-image']);
@@ -273,8 +273,7 @@ export class FablunClient {
 		if (!this.apiKey) {
 			const keysUrl = `${this.baseUrl}/console#keys`;
 			throw new FablunApiError(
-				`Missing Fablun API key. Add your key in Fablun API credentials from ${keysUrl} ` +
-					`(H3 Pro Video Swap from $0.025/s / 缺少 Fablun API Key，请前往 ${keysUrl} 获取).`,
+				`Missing Fablun API key. Create a key at ${keysUrl} and add it to your Fablun API credentials.`,
 				{ status: 401, code: 'missing_api_key', actionUrl: keysUrl },
 			);
 		}
@@ -387,16 +386,11 @@ export class FablunClient {
 
 				if (status === 401) {
 					actionUrl = keysUrl;
-					message +=
-						` (Invalid or expired API key — check or create a key at ${keysUrl}` +
-						` / API Key 无效或已过期，请前往 ${keysUrl} 检查)`;
+					message += ` (Invalid or expired API key. Check or replace it at ${keysUrl}.)`;
 				} else if (status === 402) {
 					topupUrl = billingUrl;
 					actionUrl = billingUrl;
-					message +=
-						` (Insufficient USD balance — top up pay-as-you-go at ${billingUrl};` +
-						` H3 Pro Swap from $0.025/s with 100% auto-refund on failed/cancelled jobs` +
-						` / 余额不足，请前往 ${billingUrl} 按量充值)`;
+					message += ` (Insufficient USD balance. Top up at ${billingUrl}.)`;
 				}
 
 				throw new FablunApiError(message, {

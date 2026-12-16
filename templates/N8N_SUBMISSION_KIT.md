@@ -17,14 +17,14 @@ Since **May 1, 2026**, n8n rejects locally published packages (`npm publish` fro
 2. **Release via GitHub Actions:**
    ```bash
    git push origin main
-   git tag v0.2.0
-   git push origin v0.2.0
+   git tag v0.2.1
+   git push origin v0.2.1
    ```
    - `.github/workflows/publish.yml` verifies version match, runs `npm run build && npm run lint && npm test && npm run scan`, and publishes with `npm publish --provenance --access public` using `id-token: write`.
 3. **Verify the published version, then submit it in n8n Creator Portal.**
-   - Run `npx --ignore-scripts @n8n/scan-community-package@1.7.0 n8n-nodes-fablun@0.2.0` to check provenance and the attested source. A local scan skips those checks.
+   - Run `npx --ignore-scripts @n8n/scan-community-package@1.7.0 n8n-nodes-fablun@0.2.1` to check provenance and the attested source. A local scan skips those checks.
    - Open [https://creators.n8n.io](https://creators.n8n.io) → **Submit Community Node** → enter `n8n-nodes-fablun`.
-   - Review checklist for `0.2.0`
+   - Review checklist for `0.2.1`
      - Naming: `n8n-nodes-fablun` + keyword `n8n-community-node-package`
      - Zero runtime `dependencies` (n8n Cloud compatible)
      - Zero `node:*` imports, zero global `fetch`, zero `setTimeout`, zero `console.*`
